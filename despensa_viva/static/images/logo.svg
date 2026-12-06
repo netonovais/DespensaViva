@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Despensa Viva">
+  <rect x="10" y="10" width="100" height="100" rx="22" fill="#2E7D4F"/>
+  <path d="M60 90 C60 60 62 48 80 32 C88 46 86 76 60 90 Z" fill="#FFF8EC"/>
+  <path d="M60 90 C60 68 46 60 34 56 C34 74 44 88 60 90 Z" fill="#F29E4C"/>
+  <path d="M60 90 L60 42" stroke="#2E7D4F" stroke-width="3" stroke-linecap="round"/>
+</svg>

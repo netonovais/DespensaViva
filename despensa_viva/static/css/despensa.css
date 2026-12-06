@@ -1,0 +1,76 @@
+/* Despensa Viva - identidade visual */
+:root {
+  --dv-verde: #2E7D4F;
+  --dv-verde-claro: #6FBF8B;
+  --dv-laranja: #F29E4C;
+  --dv-creme: #FFF8EC;
+  --dv-grafite: #2B2D2F;
+  --dv-vermelho: #D64545;
+  --dv-amarelo: #E8B923;
+}
+body {
+  background: var(--dv-creme);
+  color: var(--dv-grafite);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3, h4, .navbar-brand { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; font-weight: 700; }
+main { flex: 1; }
+.navbar-dv { background: var(--dv-verde); }
+.navbar-dv .navbar-brand, .navbar-dv .nav-link { color: #fff; }
+.navbar-dv .nav-link { opacity: .88; border-radius: .5rem; padding: .45rem .8rem; }
+.navbar-dv .nav-link:hover, .navbar-dv .nav-link.active { opacity: 1; background: rgba(255,255,255,.16); }
+.navbar-dv .navbar-toggler { border-color: rgba(255,255,255,.5); }
+.navbar-dv .navbar-toggler-icon { filter: invert(1); }
+.btn-dv { background: var(--dv-verde); border-color: var(--dv-verde); color: #fff; }
+.btn-dv:hover, .btn-dv:focus { background: #256841; border-color: #256841; color: #fff; }
+.btn-outline-dv { border-color: var(--dv-verde); color: var(--dv-verde); }
+.btn-outline-dv:hover { background: var(--dv-verde); color: #fff; }
+.btn-accent { background: var(--dv-laranja); border-color: var(--dv-laranja); color: var(--dv-grafite); font-weight: 600; }
+.btn-accent:hover { background: #e48d38; border-color: #e48d38; color: var(--dv-grafite); }
+.card { border: 0; border-radius: 1rem; box-shadow: 0 2px 10px rgba(43,45,47,.08); }
+.card-header { background: transparent; border-bottom: 1px solid rgba(43,45,47,.08); font-weight: 600; }
+.stat-card .stat-num { font-family: 'Poppins', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+.stat-card.ok { border-left: 6px solid var(--dv-verde); }
+.stat-card.warn { border-left: 6px solid var(--dv-amarelo); }
+.stat-card.danger { border-left: 6px solid var(--dv-vermelho); }
+.stat-card.info { border-left: 6px solid var(--dv-laranja); }
+.badge-expired { background: var(--dv-vermelho); color: #fff; }
+.badge-expiring { background: var(--dv-amarelo); color: var(--dv-grafite); }
+.badge-ok { background: var(--dv-verde-claro); color: var(--dv-grafite); }
+.table > :not(caption) > * > * { padding: .7rem .75rem; }
+.table thead th { color: #5a5d60; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+.form-label { font-weight: 600; font-size: .9rem; }
+.form-control:focus, .form-select:focus { border-color: var(--dv-verde); box-shadow: 0 0 0 .2rem rgba(46,125,79,.2); }
+.auth-card { max-width: 440px; margin: 3rem auto; }
+.page-link { color: var(--dv-verde); }
+.page-item.active .page-link { background: var(--dv-verde); border-color: var(--dv-verde); color: #fff; }
+footer { color: #6b6e71; font-size: .85rem; }
+.product-img { max-height: 160px; max-width: 100%; object-fit: contain; }
+@media (max-width: 575.98px) {
+  .stat-card .stat-num { font-size: 1.6rem; }
+  .table-responsive-stack td { white-space: normal; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}
+.navbar-dv .nav-link, .navbar-dv .nav-link.active, .navbar-dv .nav-link:hover { color: #fff; }
+
+/* Campos gerados por {{ form.as_div }}: aplicamos o visual do Bootstrap pelo CSS,
+   assim o template não precisa de nenhuma tag para cada campo. */
+form div > label { font-weight: 600; font-size: .9rem; margin-bottom: .25rem; display: block; }
+form input:not([type=checkbox]):not([type=submit]):not([type=hidden]), form select, form textarea {
+  display: block; width: 100%; padding: .45rem .75rem; border: 1px solid #ced4da;
+  border-radius: .5rem; background: #fff; font: inherit; margin-bottom: .75rem;
+}
+form input:focus, form select:focus, form textarea:focus {
+  border-color: var(--dv-verde); box-shadow: 0 0 0 .2rem rgba(46,125,79,.2); outline: 0;
+}
+.errorlist { list-style: none; padding: 0; margin: 0 0 .25rem; color: var(--dv-vermelho); font-size: .85rem; }
+.helptext { display: block; color: #6b6e71; font-size: .8rem; margin: -.5rem 0 .75rem; }
+form ul:not(.errorlist) { color: #6b6e71; font-size: .8rem; padding-left: 1.1rem; }
+.alert-error { background:#f8d7da; color:#842029; border-color:#f5c2c7; }
