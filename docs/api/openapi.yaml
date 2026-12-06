@@ -1,0 +1,1145 @@
+openapi: 3.0.3
+info:
+  title: Despensa Viva API
+  version: 1.0.0
+  description: 'API REST do controle de despensa: locais, produtos, itens com validade,
+    movimentações e resumo.'
+paths:
+  /api/v1/auth/token/:
+    post:
+      operationId: v1_auth_token_create
+      description: POST {username, password} -> {token}. Não exige token (é quem o
+        gera).
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthToken'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthToken'
+          description: ''
+  /api/v1/categories/:
+    get:
+      operationId: v1_categories_list
+      description: Categorias (somente leitura).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoriaList'
+          description: ''
+  /api/v1/categories/{id}/:
+    get:
+      operationId: v1_categories_retrieve
+      description: Categorias (somente leitura).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este category.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Categoria'
+          description: ''
+  /api/v1/items/:
+    get:
+      operationId: v1_items_list
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemList'
+          description: ''
+    post:
+      operationId: v1_items_create
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Item'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Item'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Item'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+  /api/v1/items/{id}/:
+    get:
+      operationId: v1_items_retrieve
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    put:
+      operationId: v1_items_update
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Item'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Item'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Item'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    patch:
+      operationId: v1_items_partial_update
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedItem'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedItem'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedItem'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+          description: ''
+    delete:
+      operationId: v1_items_destroy
+      description: 'CRUD de itens. Filtros: ?search= &location= &category= &status=expired|expiring|ok'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/items/{id}/movements/:
+    get:
+      operationId: v1_items_movements_retrieve
+      description: GET /items/{id}/movements/ -> histórico. POST -> registra consumo
+        ou descarte.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimento'
+          description: ''
+    post:
+      operationId: v1_items_movements_create
+      description: GET /items/{id}/movements/ -> histórico. POST -> registra consumo
+        ou descarte.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este stock item.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Movimento'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Movimento'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Movimento'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Movimento'
+          description: ''
+  /api/v1/items/expiring/:
+    get:
+      operationId: v1_items_expiring_list
+      description: GET /items/expiring/?days=7 -> itens vencidos ou que vencem em
+        até N dias.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedItemList'
+          description: ''
+  /api/v1/locations/:
+    get:
+      operationId: v1_locations_list
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLocalList'
+          description: ''
+    post:
+      operationId: v1_locations_create
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Local'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Local'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Local'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Local'
+          description: ''
+  /api/v1/locations/{id}/:
+    get:
+      operationId: v1_locations_retrieve
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este location.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Local'
+          description: ''
+    put:
+      operationId: v1_locations_update
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este location.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Local'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Local'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Local'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Local'
+          description: ''
+    patch:
+      operationId: v1_locations_partial_update
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este location.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLocal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLocal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLocal'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Local'
+          description: ''
+    delete:
+      operationId: v1_locations_destroy
+      description: CRUD de locais. Cada usuário enxerga apenas os seus.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este location.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/products/:
+    get:
+      operationId: v1_products_list
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Um número de página dentro do conjunto de resultados paginado.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Número de resultados a serem retornados por página.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProdutoList'
+          description: ''
+    post:
+      operationId: v1_products_create
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Produto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Produto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Produto'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+          description: ''
+  /api/v1/products/{id}/:
+    get:
+      operationId: v1_products_retrieve
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este product.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+          description: ''
+    put:
+      operationId: v1_products_update
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este product.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Produto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Produto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Produto'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+          description: ''
+    patch:
+      operationId: v1_products_partial_update
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este product.
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProduto'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProduto'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProduto'
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+          description: ''
+    delete:
+      operationId: v1_products_destroy
+      description: 'CRUD de produtos (catálogo compartilhado). Busca: ?search=leite'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Um valor inteiro único que identifica este product.
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/products/lookup/{codigo}/:
+    get:
+      operationId: v1_products_lookup_retrieve
+      description: GET /lookup/{codigo}/ -> consulta a Open Food Facts (API externa).
+      parameters:
+      - in: path
+        name: codigo
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Produto'
+          description: ''
+  /api/v1/reports/summary/:
+    get:
+      operationId: v1_reports_summary_retrieve
+      description: GET /reports/summary/ -> números do relatório (aceita os mesmos
+        filtros de /items/).
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+components:
+  schemas:
+    AuthToken:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          title: Nome de usuário
+        password:
+          type: string
+          writeOnly: true
+          title: Senha
+        token:
+          type: string
+          readOnly: true
+      required:
+      - password
+      - token
+      - username
+    BlankEnum:
+      enum:
+      - ''
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 80
+      required:
+      - id
+      - name
+    Item:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Produto
+        product_name:
+          type: string
+          readOnly: true
+        location:
+          type: integer
+          title: Local
+        location_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          title: Quantidade
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          title: Unidade
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+          title: Validade
+        purchase_date:
+          type: string
+          format: date
+          nullable: true
+          title: Data de compra
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          title: Preço unitário (R$)
+        notes:
+          type: string
+          title: Observações
+        status:
+          type: string
+          readOnly: true
+      required:
+      - id
+      - location
+      - location_name
+      - product
+      - product_name
+      - quantity
+      - status
+    KindEnum:
+      enum:
+      - consumo
+      - descarte
+      type: string
+      description: |-
+        * `consumo` - Consumo
+        * `descarte` - Descarte
+    Local:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 80
+      required:
+      - id
+      - name
+    Movimento:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Tipo
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          title: Quantidade
+        reason:
+          title: Motivo
+          oneOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - quantity
+    NutriscoreEnum:
+      enum:
+      - A
+      - B
+      - C
+      - D
+      - E
+      type: string
+      description: |-
+        * `A` - A
+        * `B` - B
+        * `C` - C
+        * `D` - D
+        * `E` - E
+    PaginatedCategoriaList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Categoria'
+    PaginatedItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+    PaginatedLocalList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Local'
+    PaginatedProdutoList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Produto'
+    PatchedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Produto
+        product_name:
+          type: string
+          readOnly: true
+        location:
+          type: integer
+          title: Local
+        location_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          title: Quantidade
+        unit:
+          allOf:
+          - $ref: '#/components/schemas/UnitEnum'
+          title: Unidade
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+          title: Validade
+        purchase_date:
+          type: string
+          format: date
+          nullable: true
+          title: Data de compra
+        unit_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          title: Preço unitário (R$)
+        notes:
+          type: string
+          title: Observações
+        status:
+          type: string
+          readOnly: true
+    PatchedLocal:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Nome
+          maxLength: 80
+    PatchedProduto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        barcode:
+          type: string
+          nullable: true
+          title: Código de barras
+          maxLength: 14
+        name:
+          type: string
+          title: Nome
+          maxLength: 200
+        brand:
+          type: string
+          title: Marca
+          maxLength: 120
+        category:
+          type: integer
+          nullable: true
+          title: Categoria
+        nutriscore:
+          title: Nutri-Score
+          oneOf:
+          - $ref: '#/components/schemas/NutriscoreEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        kcal_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Energia (kcal/100 g)
+        protein_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Proteínas (g/100 g)
+        carbs_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Carboidratos (g/100 g)
+        fat_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Gorduras (g/100 g)
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Origem
+    Produto:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        barcode:
+          type: string
+          nullable: true
+          title: Código de barras
+          maxLength: 14
+        name:
+          type: string
+          title: Nome
+          maxLength: 200
+        brand:
+          type: string
+          title: Marca
+          maxLength: 120
+        category:
+          type: integer
+          nullable: true
+          title: Categoria
+        nutriscore:
+          title: Nutri-Score
+          oneOf:
+          - $ref: '#/components/schemas/NutriscoreEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        kcal_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Energia (kcal/100 g)
+        protein_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Proteínas (g/100 g)
+        carbs_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Carboidratos (g/100 g)
+        fat_100g:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+          nullable: true
+          title: Gorduras (g/100 g)
+        source:
+          allOf:
+          - $ref: '#/components/schemas/SourceEnum'
+          readOnly: true
+          title: Origem
+      required:
+      - id
+      - name
+      - source
+    ReasonEnum:
+      enum:
+      - vencido
+      - estragado
+      - outro
+      type: string
+      description: |-
+        * `vencido` - Vencido
+        * `estragado` - Estragado
+        * `outro` - Outro
+    SourceEnum:
+      enum:
+      - manual
+      - openfoodfacts
+      type: string
+      description: |-
+        * `manual` - Manual
+        * `openfoodfacts` - Open Food Facts
+    UnitEnum:
+      enum:
+      - un
+      - kg
+      - g
+      - l
+      - ml
+      type: string
+      description: |-
+        * `un` - Unidade
+        * `kg` - Quilograma
+        * `g` - Grama
+        * `l` - Litro
+        * `ml` - Mililitro
+  securitySchemes:
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"
