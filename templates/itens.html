@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h3">Itens da despensa</h1>
+  <a class="btn btn-dv" href="{% url 'item_novo' %}">+ Novo item</a>
+</div>
+
+{% include 'filtros.html' %}
+
+<div class="card"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th>Produto</th><th>Local</th><th>Qtd.</th><th>Validade</th><th>Situação</th><th></th></tr></thead>
+  {% for item in itens %}
+  <tr>
+    <td><a href="{% url 'item_detalhe' item.pk %}">{{ item.product.name }}</a></td>
+    <td>{{ item.location.name }}</td>
+    <td>{{ item.quantity|floatformat:"-3" }} {{ item.unit }}</td>
+    <td>{{ item.expiry_date|date:"d/m/Y"|default:"-" }}</td>
+    <td><span class="badge badge-{{ item.status }}">{{ item.status_label }}</span></td>
+    <td class="text-end">
+      <a class="btn btn-sm btn-outline-dv" href="{% url 'item_editar' item.pk %}">Editar</a>
+      <a class="btn btn-sm btn-outline-danger" href="{% url 'item_excluir' item.pk %}">Excluir</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="text-muted">Nenhum item encontrado.</td></tr>
+  {% endfor %}
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block conteudo %}
+<h1 class="h3 mb-3">Buscar produto por código de barras</h1>
+<p class="text-muted">Consulta a API Open Food Facts e grava o produto no catálogo.</p>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:520px">
+  <input type="text" name="codigo" value="{{ codigo }}" placeholder="Ex.: 7891000100103" style="margin:0">
+  <button class="btn btn-dv">Buscar</button>
+</form>
+
+{% if erro %}
+  <div class="alert alert-warning">{{ erro }}</div>
+{% endif %}
+
+{% if produto %}
+<div class="card" style="max-width:520px"><div class="card-body">
+  <h2 class="h5">{{ produto.name }}</h2>
+  <p class="mb-1">Marca: {{ produto.brand|default:"-" }}</p>
+  <p class="mb-1">Nutri-Score: {{ produto.nutriscore|default:"-" }}</p>
+  <p class="mb-3">Energia: {{ produto.kcal_100g|default:"-" }} kcal/100 g</p>
+  <a class="btn btn-outline-dv" href="{% url 'produto_editar' produto.pk %}">Editar produto</a>
+  <a class="btn btn-dv" href="{% url 'item_novo' %}">Adicionar à despensa</a>
+</div></div>
+{% endif %}
+{% endblock %}

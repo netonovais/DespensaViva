@@ -1,0 +1,36 @@
+<form method="get" class="card card-body mb-3 no-print">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label>Buscar</label>
+      <input type="text" name="search" value="{{ filtros.search }}" placeholder="Nome, marca ou código">
+    </div>
+    <div class="col-md-3">
+      <label>Local</label>
+      <select name="location">
+        <option value="">Todos</option>
+        {% for l in locais %}
+          <option value="{{ l.pk }}" {% if filtros.location == l.pk|stringformat:"s" %}selected{% endif %}>{{ l.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label>Categoria</label>
+      <select name="category">
+        <option value="">Todas</option>
+        {% for c in categorias %}
+          <option value="{{ c.pk }}" {% if filtros.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label>Situação</label>
+      <select name="status">
+        <option value="">Todas</option>
+        <option value="expired" {% if filtros.status == "expired" %}selected{% endif %}>Vencidos</option>
+        <option value="expiring" {% if filtros.status == "expiring" %}selected{% endif %}>A vencer</option>
+        <option value="ok" {% if filtros.status == "ok" %}selected{% endif %}>Em dia</option>
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-dv w-100 mb-3">Filtrar</button></div>
+  </div>
+</form>
